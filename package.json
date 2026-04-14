@@ -1,0 +1,27 @@
+{
+  "name": "kraken",
+  "version": "1.0.0",
+  "description": "Crowd lighting system for live events — turn audience phones into synchronized light pixels",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js",
+    "gen-certs": "node scripts/gen-certs.js"
+  },
+  "keywords": [
+    "crowd",
+    "lighting",
+    "live-event",
+    "websocket",
+    "realtime"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "socket.io": "^4.8.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

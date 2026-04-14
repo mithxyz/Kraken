@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRAKEN - Operator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <h1>KRAKEN</h1>
+      <span class="badge" id="status-badge">OFFLINE</span>
+    </div>
+    <div class="header-right">
+      <div class="stat">
+        <span class="stat-label">CONNECTED</span>
+        <span class="stat-value" id="audience-count">0</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="stat">
+        <span class="stat-label">TORCHES</span>
+        <span class="stat-value" id="torch-count">0</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Quick Colors -->
+    <section>
+      <h2>COLORS</h2>
+      <div class="color-grid" id="color-grid"></div>
+      <div class="color-custom">
+        <input type="color" id="custom-color" value="#ff0000">
+        <button class="btn" id="send-color">SEND COLOR</button>
+      </div>
+    </section>
+
+    <!-- Effects -->
+    <section>
+      <h2>EFFECTS</h2>
+      <div class="effect-grid">
+        <button class="btn btn-effect" data-effect="flash" data-key="F">
+          <span class="key-hint">F</span> FLASH
+        </button>
+        <button class="btn btn-effect" data-effect="strobe" data-key="S">
+          <span class="key-hint">S</span> STROBE
+        </button>
+        <button class="btn btn-effect" data-effect="fade" data-key="D">
+          <span class="key-hint">D</span> FADE
+        </button>
+        <button class="btn btn-effect" data-effect="rainbow" data-key="R">
+          <span class="key-hint">R</span> RAINBOW
+        </button>
+      </div>
+    </section>
+
+    <!-- Effect Controls -->
+    <section id="effect-controls">
+      <h2>CONTROLS</h2>
+      <div class="control-row" id="ctrl-rate">
+        <label>RATE (BPM)</label>
+        <input type="range" id="bpm-slider" min="30" max="600" value="120">
+        <span id="bpm-value">120</span>
+        <button class="btn btn-small" id="tap-tempo">TAP</button>
+      </div>
+      <div class="control-row" id="ctrl-fade-time">
+        <label>FADE (sec)</label>
+        <input type="range" id="fade-slider" min="0.5" max="10" step="0.5" value="2">
+        <span id="fade-value">2.0</span>
+      </div>
+    </section>
+
+    <!-- Torch -->
+    <section>
+      <h2>TORCH <span class="torch-stat" id="torch-stat"></span></h2>
+      <div class="torch-grid">
+        <button class="btn btn-torch" id="torch-on" data-key="L">
+          <span class="key-hint">L</span> TORCH ON
+        </button>
+        <button class="btn btn-torch" id="torch-off">
+          TORCH OFF
+        </button>
+        <button class="btn btn-torch" id="torch-flash">
+          TORCH FLASH
+        </button>
+        <button class="btn btn-torch" id="torch-strobe">
+          TORCH STROBE
+        </button>
+      </div>
+    </section>
+
+    <!-- Icons & Text -->
+    <section>
+      <h2>ICONS</h2>
+      <div class="icon-grid" id="icon-grid"></div>
+    </section>
+
+    <section>
+      <h2>TEXT</h2>
+      <div class="text-controls">
+        <input type="text" id="text-input" placeholder="Type message..." maxlength="50">
+        <button class="btn" id="send-text">SEND</button>
+      </div>
+    </section>
+
+    <!-- Presets -->
+    <section>
+      <h2>PRESETS <button class="btn btn-small" id="save-preset">+ SAVE</button></h2>
+      <div class="preset-grid" id="preset-grid"></div>
+    </section>
+  </main>
+
+  <!-- Panic / Blackout -->
+  <footer>
+    <button class="btn btn-blackout" id="blackout-btn">
+      <span class="key-hint">SPACE</span> BLACKOUT
+    </button>
+  </footer>
+
+  <!-- Preview -->
+  <div id="preview">
+    <div id="preview-screen"></div>
+    <div class="preview-label">PREVIEW</div>
+  </div>
+
+  <script src="/socket.io/socket.io.min.js"></script>
+  <script src="/shared/effectTypes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
