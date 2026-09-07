@@ -3,6 +3,7 @@
   const statusBadge = document.getElementById('status-badge');
   const audienceCountEl = document.getElementById('audience-count');
   const colorGrid = document.getElementById('color-grid');
+  const paletteGrid = document.getElementById('palette-grid');
   const customColor = document.getElementById('custom-color');
   const sendColorBtn = document.getElementById('send-color');
   const bpmSlider = document.getElementById('bpm-slider');
@@ -22,6 +23,19 @@
   const torchOffBtn = document.getElementById('torch-off');
   const torchFlashBtn = document.getElementById('torch-flash');
   const torchStrobeBtn = document.getElementById('torch-strobe');
+  const torchRequestBtn = document.getElementById('torch-request');
+  const standbyBtn = document.getElementById('btn-standby');
+  const standbyBtnLabel = document.getElementById('btn-standby-label');
+  const standbyPushBtn = document.getElementById('btn-standby-push');
+  const standbyTickerInput = document.getElementById('standby-ticker-input');
+  const countdownEndatInput = document.getElementById('countdown-endat');
+  const countdownLabelInput = document.getElementById('countdown-label');
+  const countdownBgInput = document.getElementById('countdown-bg');
+  const countdownStandbyOnlyInput = document.getElementById('countdown-standby-only');
+  const countdownStartBtn = document.getElementById('countdown-start');
+  const countdownPushBtn = document.getElementById('countdown-push');
+  const countdownStopBtn = document.getElementById('countdown-stop');
+  const countdownStatEl = document.getElementById('countdown-stat');
 
   // --- Config ---
   const QUICK_COLORS = [
@@ -41,12 +55,17 @@
   // --- State ---
   let currentColor = '#ff0000';
   let currentEffect = null;
+  let currentPaletteColor = '#ff4a10';
+  let currentStandbyActive = false;
   let presets = JSON.parse(localStorage.getItem('kraken-presets') || '[]');
   let tapTimes = [];
 
   // --- Auth ---
-  const params = new URLSearchParams(window.location.search);
-  const operatorKey = params.get('key') || '';
+  const operatorKey = sessionStorage.getItem('kraken-operator-token') || '';
+  if (!operatorKey) {
+    window.location.replace('login.html');
+    return;
+  }
 
   // --- Socket ---
   const socket = io('/operator', {
@@ -68,7 +87,8 @@
 
   socket.on('connect_error', (err) => {
     if (err.message === 'Unauthorized') {
-      statusBadge.textContent = 'BAD KEY';
+      sessionStorage.removeItem('kraken-operator-token');
+      window.location.replace('login.html');
     }
   });
 
@@ -84,6 +104,163 @@
   socket.on('currentEffect', (effect) => {
     currentEffect = effect;
     updatePreview(effect);
+  });
+
+  socket.on('paletteState', (data) => {
+    if (!data || !data.color) return;
+    currentPaletteColor = data.color;
+    highlightPaletteSwatch(currentPaletteColor);
+  });
+
+  // --- Countdown ---
+  let countdownState = { active: false, endAt: 0, label: '', bgColor: '#000000', standbyOnly: false };
+  let countdownStatInterval = null;
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function toLocalInputValue(ms) {
+    const d = new Date(ms);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function parseLocalInputValue(str) {
+    if (!str) return 0;
+    const t = new Date(str).getTime();
+    return Number.isFinite(t) ? t : 0;
+  }
+
+  function formatRemaining(ms) {
+    if (ms <= 0) return '00:00';
+    const s = Math.floor(ms / 1000);
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const ss = s % 60;
+    return h > 0 ? `${h}:${pad(m)}:${pad(ss)}` : `${pad(m)}:${pad(ss)}`;
+  }
+
+  function updateCountdownStat() {
+    if (!countdownState.active) {
+      countdownStatEl.textContent = '// idle';
+      return;
+    }
+    const remaining = countdownState.endAt - Date.now();
+    const scope = countdownState.standbyOnly ? 'standby' : 'live';
+    countdownStatEl.textContent = `// ${scope} · ${formatRemaining(remaining)}${countdownState.label ? ' · ' + countdownState.label : ''}`;
+  }
+
+  function applyCountdownState(state) {
+    if (!state) return;
+    countdownState = state;
+    // Only hydrate inputs if user hasn't touched them this session, or if server has a truthy endAt
+    if (state.endAt) countdownEndatInput.value = toLocalInputValue(state.endAt);
+    if (state.label && !countdownLabelInput.dataset.touched) countdownLabelInput.value = state.label;
+    if (state.bgColor && !countdownBgInput.dataset.touched) countdownBgInput.value = state.bgColor;
+    countdownStandbyOnlyInput.checked = !!state.standbyOnly;
+    updateCountdownStat();
+    if (state.active && !countdownStatInterval) {
+      countdownStatInterval = setInterval(updateCountdownStat, 500);
+    } else if (!state.active && countdownStatInterval) {
+      clearInterval(countdownStatInterval);
+      countdownStatInterval = null;
+    }
+  }
+
+  countdownLabelInput.addEventListener('input', () => { countdownLabelInput.dataset.touched = '1'; });
+  countdownBgInput.addEventListener('input', () => { countdownBgInput.dataset.touched = '1'; });
+
+  function readCountdownPayload(active) {
+    return {
+      active,
+      endAt: parseLocalInputValue(countdownEndatInput.value),
+      label: countdownLabelInput.value.trim(),
+      bgColor: countdownBgInput.value,
+      standbyOnly: countdownStandbyOnlyInput.checked,
+    };
+  }
+
+  countdownStartBtn.addEventListener('click', () => {
+    const payload = readCountdownPayload(true);
+    if (!payload.endAt || payload.endAt <= Date.now()) {
+      alert('Set an end time in the future');
+      return;
+    }
+    socket.emit('countdown', payload);
+  });
+
+  countdownPushBtn.addEventListener('click', () => {
+    // Push label / bg / standby-only changes without changing active or endAt
+    const payload = {
+      active: countdownState.active,
+      endAt: countdownState.endAt || parseLocalInputValue(countdownEndatInput.value),
+      label: countdownLabelInput.value.trim(),
+      bgColor: countdownBgInput.value,
+      standbyOnly: countdownStandbyOnlyInput.checked,
+    };
+    socket.emit('countdown', payload);
+  });
+
+  countdownStopBtn.addEventListener('click', () => {
+    socket.emit('countdown', { active: false, endAt: 0, label: '', bgColor: countdownBgInput.value, standbyOnly: false });
+  });
+
+  // Quick relative offsets
+  function bumpCountdownEnd(mins) {
+    const base = parseLocalInputValue(countdownEndatInput.value);
+    const from = base && base > Date.now() ? base : Date.now();
+    countdownEndatInput.value = toLocalInputValue(from + mins * 60 * 1000);
+  }
+  document.getElementById('countdown-plus5').addEventListener('click', () => bumpCountdownEnd(5));
+  document.getElementById('countdown-plus15').addEventListener('click', () => bumpCountdownEnd(15));
+  document.getElementById('countdown-plus60').addEventListener('click', () => bumpCountdownEnd(60));
+
+  document.querySelectorAll('.countdown-preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      countdownLabelInput.value = btn.dataset.msg;
+      countdownLabelInput.dataset.touched = '1';
+    });
+  });
+
+  socket.on('countdownState', applyCountdownState);
+
+  socket.on('standbyState', (state) => {
+    if (!state) return;
+    currentStandbyActive = !!state.active;
+    updateStandbyButton();
+    // Only hydrate textarea if the server actually has ticker items
+    // AND the user hasn't typed custom ones yet this session.
+    if (Array.isArray(state.ticker) && state.ticker.length && !standbyTickerInput.dataset.touched) {
+      standbyTickerInput.value = state.ticker.join('\n');
+    }
+  });
+
+  function updateStandbyButton() {
+    standbyBtn.classList.toggle('active', currentStandbyActive);
+    standbyBtnLabel.textContent = currentStandbyActive ? 'DEACTIVATE STANDBY' : 'ACTIVATE STANDBY';
+  }
+
+  function readTickerLines() {
+    return standbyTickerInput.value
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+  }
+
+  standbyTickerInput.addEventListener('input', () => {
+    standbyTickerInput.dataset.touched = '1';
+  });
+
+  standbyBtn.addEventListener('click', () => {
+    socket.emit('standby', {
+      active: !currentStandbyActive,
+      ticker: readTickerLines(),
+    });
+  });
+
+  standbyPushBtn.addEventListener('click', () => {
+    socket.emit('standby', {
+      active: currentStandbyActive,
+      ticker: readTickerLines(),
+    });
   });
 
   // --- Send effect ---
@@ -153,6 +330,47 @@
         previewScreen.style.fontSize = '10px';
         previewScreen.textContent = p.message || '';
         break;
+      case EFFECT_TYPES.CLI:
+        previewScreen.style.backgroundColor = '#0a0200';
+        previewScreen.style.color = p.color || '#ff7a2a';
+        previewScreen.style.fontSize = '8px';
+        previewScreen.textContent = '> CLI FX';
+        break;
+      case EFFECT_TYPES.KRAKEN:
+        previewScreen.style.backgroundColor = '#0a0200';
+        previewScreen.style.color = p.color || '#ff4a10';
+        previewScreen.style.fontSize = '9px';
+        previewScreen.textContent = '(o o)\n /|||\\';
+        break;
+      case EFFECT_TYPES.MATRIX:
+        previewScreen.style.backgroundColor = '#000';
+        previewScreen.style.color = p.color || '#ff7a2a';
+        previewScreen.style.fontSize = '8px';
+        previewScreen.textContent = 'MATRIX';
+        break;
+      case EFFECT_TYPES.GLITCH:
+        previewScreen.style.backgroundColor = '#000';
+        previewScreen.style.color = p.color || '#ff2a00';
+        previewScreen.style.fontSize = '8px';
+        previewScreen.textContent = 'GLITCH';
+        break;
+      case EFFECT_TYPES.PARTICLE_SCATTER:
+        previewScreen.style.backgroundColor = '#000';
+        previewScreen.style.color = currentPaletteColor;
+        previewScreen.style.fontSize = '10px';
+        previewScreen.textContent = '* * *';
+        break;
+      case EFFECT_TYPES.PULSE_SYNC:
+        previewScreen.style.backgroundColor = currentPaletteColor;
+        previewScreen.style.fontSize = '8px';
+        previewScreen.textContent = '';
+        break;
+      case EFFECT_TYPES.STATIC_KRAKEN:
+        previewScreen.style.backgroundColor = '#000';
+        previewScreen.style.color = '#00ff88';
+        previewScreen.style.fontSize = '8px';
+        previewScreen.textContent = 'STATIC';
+        break;
       case EFFECT_TYPES.BLACKOUT:
       default:
         previewScreen.style.backgroundColor = '#000';
@@ -177,6 +395,25 @@
     colorGrid.appendChild(btn);
   });
 
+  // --- Build palette grid (persistent color state, distinct from SOLID triggers) ---
+  QUICK_COLORS.forEach((color) => {
+    const btn = document.createElement('button');
+    btn.className = 'palette-btn';
+    btn.dataset.palette = color;
+    btn.style.backgroundColor = color;
+    btn.title = `Set palette to ${color}`;
+    btn.addEventListener('click', () => {
+      socket.emit('palette', { color });
+    });
+    paletteGrid.appendChild(btn);
+  });
+
+  function highlightPaletteSwatch(color) {
+    document.querySelectorAll('.palette-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.palette === color);
+    });
+  }
+
   // Custom color
   sendColorBtn.addEventListener('click', () => {
     currentColor = customColor.value;
@@ -192,6 +429,7 @@
     const bpm = parseInt(bpmSlider.value, 10);
     const interval = Math.round(60000 / bpm);
     const fadeDuration = parseFloat(fadeSlider.value) * 1000;
+    const inputText = (textInput.value || '').trim();
 
     switch (type) {
       case 'flash':
@@ -205,6 +443,34 @@
         break;
       case 'rainbow':
         send(EFFECT_TYPES.RAINBOW, { speed: interval * 4 });
+        break;
+      case 'cli':
+        send(EFFECT_TYPES.CLI, {
+          color: currentColor,
+          lines: inputText ? inputText.split('\n') : null,
+        });
+        break;
+      case 'kraken':
+        send(EFFECT_TYPES.KRAKEN, { color: currentColor });
+        break;
+      case 'matrix':
+        send(EFFECT_TYPES.MATRIX, { color: currentColor });
+        break;
+      case 'glitch':
+        send(EFFECT_TYPES.GLITCH, {
+          color: currentColor,
+          text: inputText || 'WRATH OF THE KRAKEN',
+        });
+        break;
+      case 'particle_scatter':
+        // Palette-driven — no color param; audience uses persistent palette.
+        send(EFFECT_TYPES.PARTICLE_SCATTER, { bpm });
+        break;
+      case 'pulse_sync':
+        send(EFFECT_TYPES.PULSE_SYNC, { bpm });
+        break;
+      case 'static_kraken':
+        send(EFFECT_TYPES.STATIC_KRAKEN, {});
         break;
     }
   }
@@ -300,6 +566,11 @@
     const bpm = parseInt(bpmSlider.value, 10);
     sendTorch('strobe', { rate: bpm / 60 * 4 });
   });
+  torchRequestBtn.addEventListener('click', () => {
+    socket.emit('requestTorch');
+    torchRequestBtn.classList.add('active');
+    setTimeout(() => torchRequestBtn.classList.remove('active'), 600);
+  });
 
   // --- Blackout ---
   blackoutBtn.addEventListener('click', () => {
@@ -309,8 +580,9 @@
 
   // --- Keyboard shortcuts ---
   document.addEventListener('keydown', (e) => {
-    // Don't capture when typing in text input
+    // Don't capture when typing in text inputs
     if (e.target === textInput) return;
+    if (e.target === standbyTickerInput) return;
 
     switch (e.key) {
       case ' ':
@@ -328,6 +600,30 @@
         break;
       case 'r': case 'R':
         triggerEffect('rainbow');
+        break;
+      case 'c': case 'C':
+        triggerEffect('cli');
+        break;
+      case 'k': case 'K':
+        triggerEffect('kraken');
+        break;
+      case 'm': case 'M':
+        triggerEffect('matrix');
+        break;
+      case 'g': case 'G':
+        triggerEffect('glitch');
+        break;
+      case 'p': case 'P':
+        triggerEffect('particle_scatter');
+        break;
+      case 'u': case 'U':
+        triggerEffect('pulse_sync');
+        break;
+      case 'n': case 'N':
+        triggerEffect('static_kraken');
+        break;
+      case 'b': case 'B':
+        standbyBtn.click();
         break;
       case 't': case 'T':
         tapTempoBtn.click();

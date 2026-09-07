@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRAKEN - Operator Login</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .login-card {
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    }
+    .login-card h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.75rem;
+      letter-spacing: 0.15em;
+      text-align: center;
+    }
+    .login-card p.sub {
+      margin: 0 0 1.5rem;
+      text-align: center;
+      color: #888;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .login-card input {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      background: #0a0a0a;
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 1rem;
+      box-sizing: border-box;
+      margin-bottom: 1rem;
+    }
+    .login-card input:focus {
+      outline: none;
+      border-color: #666;
+    }
+    .login-card button {
+      width: 100%;
+      padding: 0.9rem;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .login-card button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .login-card .error {
+      color: #ff4444;
+      font-size: 0.85rem;
+      min-height: 1.2em;
+      text-align: center;
+      margin-top: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <form class="login-card" id="login-form" autocomplete="off">
+      <h1>KRAKEN</h1>
+      <p class="sub">Operator Login</p>
+      <input type="password" id="password" placeholder="Password" autofocus required>
+      <button type="submit" id="submit-btn">Enter</button>
+      <div class="error" id="error"></div>
+    </form>
+  </div>
+  <script>
+    const form = document.getElementById('login-form');
+    const pw = document.getElementById('password');
+    const btn = document.getElementById('submit-btn');
+    const err = document.getElementById('error');
+
+    if (sessionStorage.getItem('kraken-operator-token')) {
+      window.location.replace('index.html');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+      btn.disabled = true;
+      try {
+        const res = await fetch('/operator/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pw.value }),
+        });
+        const data = await res.json();
+        if (res.ok && data.token) {
+          sessionStorage.setItem('kraken-operator-token', data.token);
+          window.location.replace('index.html');
+        } else {
+          err.textContent = data.error || 'Invalid password';
+          btn.disabled = false;
+          pw.select();
+        }
+      } catch (e) {
+        err.textContent = 'Connection error';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

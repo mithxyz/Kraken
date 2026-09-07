@@ -12,7 +12,7 @@ function getCurrentEffect() {
   return currentEffect;
 }
 
-function triggerEffect(effectData) {
+function triggerEffect(effectData, { broadcast = true } = {}) {
   const error = validateEffect(effectData);
   if (error) {
     return { success: false, error };
@@ -26,7 +26,7 @@ function triggerEffect(effectData) {
 
   const message = { ...currentEffect, executeAt };
 
-  if (audienceNamespace) {
+  if (broadcast && audienceNamespace) {
     audienceNamespace.emit('effect', message);
   }
 

@@ -7,6 +7,14 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- CLI FX background -->
+  <div id="cli-fx" aria-hidden="true">
+    <pre class="ascii-art" id="ascii-kraken"></pre>
+    <pre class="code-stream" id="code-stream-left"></pre>
+    <pre class="code-stream right" id="code-stream-right"></pre>
+    <div class="scanlines"></div>
+  </div>
+
   <header>
     <div class="header-left">
       <h1>KRAKEN</h1>
@@ -27,6 +35,23 @@
   </header>
 
   <main>
+    <!-- System / Standby -->
+    <section>
+      <h2>SYSTEM <span style="color: var(--text-dim); font-weight: 400;">// standby screen on audience phones</span></h2>
+      <div class="standby-row">
+        <button class="btn btn-standby" id="btn-standby" data-key="B">
+          <span class="key-hint">B</span> <span id="btn-standby-label">ACTIVATE STANDBY</span>
+        </button>
+        <button class="btn btn-small" id="btn-standby-push">PUSH TICKER</button>
+      </div>
+      <textarea id="standby-ticker-input" class="standby-ticker-input" rows="3"
+        placeholder="One ticker line per row — joined with //  when shown"
+      >// node uplink stable
+// crew :: awaiting host authorization
+// fx.queue primed
+// KRAKEN :: RESTING</textarea>
+    </section>
+
     <!-- Quick Colors -->
     <section>
       <h2>COLORS</h2>
@@ -35,6 +60,12 @@
         <input type="color" id="custom-color" value="#ff0000">
         <button class="btn" id="send-color">SEND COLOR</button>
       </div>
+    </section>
+
+    <!-- Persistent Palette -->
+    <section>
+      <h2>PALETTE <span style="color: var(--text-dim); font-weight: 400;">// persistent · used by particle_scatter, pulse_sync, static_kraken</span></h2>
+      <div class="palette-grid" id="palette-grid"></div>
     </section>
 
     <!-- Effects -->
@@ -56,6 +87,41 @@
       </div>
     </section>
 
+    <!-- CLI FX -->
+    <section>
+      <h2>CLI FX <span style="color: var(--text-dim); font-weight: 400;">// colour from grid · text from input</span></h2>
+      <div class="effect-grid">
+        <button class="btn btn-effect" data-effect="cli" data-key="C">
+          <span class="key-hint">C</span> CLI TEXT
+        </button>
+        <button class="btn btn-effect" data-effect="kraken" data-key="K">
+          <span class="key-hint">K</span> KRAKEN
+        </button>
+        <button class="btn btn-effect" data-effect="matrix" data-key="M">
+          <span class="key-hint">M</span> MATRIX
+        </button>
+        <button class="btn btn-effect" data-effect="glitch" data-key="G">
+          <span class="key-hint">G</span> GLITCH
+        </button>
+      </div>
+    </section>
+
+    <!-- BPM/Palette FX -->
+    <section>
+      <h2>BPM / PALETTE FX <span style="color: var(--text-dim); font-weight: 400;">// colour from palette · bpm from slider</span></h2>
+      <div class="effect-grid">
+        <button class="btn btn-effect" data-effect="particle_scatter" data-key="P">
+          <span class="key-hint">P</span> PARTICLES
+        </button>
+        <button class="btn btn-effect" data-effect="pulse_sync" data-key="U">
+          <span class="key-hint">U</span> PULSE SYNC
+        </button>
+        <button class="btn btn-effect" data-effect="static_kraken" data-key="N">
+          <span class="key-hint">N</span> STATIC KRAKEN
+        </button>
+      </div>
+    </section>
+
     <!-- Effect Controls -->
     <section id="effect-controls">
       <h2>CONTROLS</h2>
@@ -69,6 +135,43 @@
         <label>FADE (sec)</label>
         <input type="range" id="fade-slider" min="0.5" max="10" step="0.5" value="2">
         <span id="fade-value">2.0</span>
+      </div>
+    </section>
+
+    <!-- Countdown -->
+    <section>
+      <h2>COUNTDOWN <span class="countdown-stat" id="countdown-stat" style="color: var(--text-dim); font-weight: 400;">// idle</span></h2>
+      <div class="countdown-controls">
+        <div class="control-row">
+          <label>END</label>
+          <input type="datetime-local" id="countdown-endat" step="1">
+          <button class="btn btn-small" id="countdown-plus5">+5m</button>
+          <button class="btn btn-small" id="countdown-plus15">+15m</button>
+          <button class="btn btn-small" id="countdown-plus60">+1h</button>
+        </div>
+        <div class="control-row">
+          <label>MSG</label>
+          <input type="text" id="countdown-label" placeholder="e.g. DOORS OPEN IN" maxlength="120">
+        </div>
+        <div class="control-row">
+          <label>BG</label>
+          <input type="color" id="countdown-bg" value="#000000">
+          <label style="margin-left:12px;">
+            <input type="checkbox" id="countdown-standby-only"> STANDBY ONLY
+          </label>
+        </div>
+        <div class="countdown-presets">
+          <button class="btn btn-small countdown-preset" data-msg="DOORS OPEN IN">DOORS</button>
+          <button class="btn btn-small countdown-preset" data-msg="SHOW STARTS IN">SHOW</button>
+          <button class="btn btn-small countdown-preset" data-msg="NEXT SET IN">NEXT SET</button>
+          <button class="btn btn-small countdown-preset" data-msg="BACK IN">BACK IN</button>
+          <button class="btn btn-small countdown-preset" data-msg="KRAKEN AWAKENS IN">KRAKEN</button>
+        </div>
+        <div class="countdown-actions">
+          <button class="btn" id="countdown-start">START / UPDATE</button>
+          <button class="btn" id="countdown-push">PUSH MSG</button>
+          <button class="btn" id="countdown-stop">STOP</button>
+        </div>
       </div>
     </section>
 
@@ -87,6 +190,9 @@
         </button>
         <button class="btn btn-torch" id="torch-strobe">
           TORCH STROBE
+        </button>
+        <button class="btn btn-torch" id="torch-request">
+          REQUEST ACCESS
         </button>
       </div>
     </section>
@@ -124,6 +230,65 @@
     <div id="preview-screen"></div>
     <div class="preview-label">PREVIEW</div>
   </div>
+
+  <script src="/audience/krakenArt.js"></script>
+  <script>
+  // --- CLI FX: scrolling code + braille kraken (shared asset from krakenArt.js) ---
+  (function () {
+    document.getElementById('ascii-kraken').textContent = window.KRAKEN_ART || '';
+
+    const verbs = ['LINK', 'SYNC', 'RUN', 'I/O', 'NODE', 'EXEC', 'SEND', 'RECV', 'INIT', 'BIND', 'HOOK', 'DUMP', 'AUTH', 'PING'];
+    const tokens = [
+      'hyperdome.sys :: ONLINE',
+      'venue=the_dome.sydney_showground',
+      'date=2026-06-06 doors=18:00',
+      'set.load marlo.tech_energy',
+      'set.queue gareth_emery',
+      'set.queue john_ocallaghan',
+      'set.queue cosmic_gate',
+      'set.queue jeffrey_sutorius',
+      'aux.load david_rust, avao, sunset_bros',
+      'effect=flash bpm=138',
+      'torch.apply({on:true})',
+      'broadcast color=#ff2a00',
+      'fx.queue.push(strobe@24hz)',
+      'fx.queue.push(rainbow@0.6hz)',
+      'payload=wrath_of_the_kraken.krk',
+      'clock drift +0.42ms',
+      'node[audience.c3] joined',
+      'node[audience.d1] pong 12ms',
+      'channel=/audience subs=1247',
+      'channel=/operator subs=1',
+      'auth.ok user=operator',
+      'torch.cap.detect=true',
+      'preset load "wrath_build"',
+      'preset load "kraken_drop"',
+      'fade.curve=ease-out t=3.2s',
+      'rainbow.phase=0.27',
+      'buffer flush [============]',
+      'sys.mem 18.9M / 512M',
+      'heap compact -> 2.1M freed',
+      'fx.blackout() // panic',
+    ];
+    function hex(n) { return '0x' + n.toString(16).padStart(4, '0'); }
+    function makeLines(n, seed) {
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const v = verbs[(i + seed) % verbs.length];
+        const t = tokens[(i * 3 + seed * 7) % tokens.length];
+        out.push('[' + hex(0x7000 + i * 3 + seed) + '] ' + v.padEnd(5) + ' ' + t);
+      }
+      return out;
+    }
+    const left = makeLines(40, 1);
+    const right = makeLines(40, 9);
+    // Duplicate so the keyframe loop is seamless
+    document.getElementById('code-stream-left').textContent =
+      left.concat(left).join('\n');
+    document.getElementById('code-stream-right').textContent =
+      right.concat(right).join('\n');
+  })();
+  </script>
 
   <script src="/socket.io/socket.io.min.js"></script>
   <script src="/shared/effectTypes.js"></script>

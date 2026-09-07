@@ -12,11 +12,92 @@
 <body>
   <div id="screen"></div>
 
-  <div id="overlay">
-    <div class="overlay-content">
-      <div class="logo">KRAKEN</div>
-      <div class="subtitle">Tap anywhere to join the show</div>
+  <div id="standby" hidden aria-hidden="true">
+    <pre id="standby-title" class="kraken-title"></pre>
+    <div class="kraken-art-wrap standby">
+      <pre class="kraken-art" id="standby-kraken-art"></pre>
     </div>
+    <div class="standby-meta">
+      <div>NODES ONLINE: <span id="standby-nodes" class="status-green">--</span></div>
+      <div>TORCH: <span id="standby-torch">--</span></div>
+      <div>MOTION: <span id="standby-motion">--</span> <button id="standby-motion-btn" hidden type="button">&gt; GRANT</button></div>
+      <div>PWR: <span id="standby-pwr">--</span></div>
+    </div>
+    <div class="standby-event">HYPERDOME &nbsp;//&nbsp; SAT 06 JUN 2026 &nbsp;//&nbsp; THE DOME, SYDNEY SHOWGROUND</div>
+    <div class="standby-ticker"><div id="standby-ticker-track"></div></div>
+    <div class="standby-disclaimer">// THIS IS A SHOW EXPERIENCE — NOT A REAL SYSTEM //</div>
+  </div>
+
+  <div id="overlay">
+    <div class="overlay-content terminal">
+      <div class="term-header">
+        <span class="term-dots"><i></i><i></i><i></i></span>
+        <span class="term-title">KRAKEN&nbsp;//&nbsp;SYS_LINK</span>
+        <span class="term-blink">REC</span>
+      </div>
+      <div class="term-body">
+        <div class="hero-preline">SYMBIOTIC&nbsp;PRESENTS</div>
+        <div class="hero-hyperdome">HYPERDOME</div>
+        <div class="kraken-art-wrap boot">
+          <pre class="kraken-art" id="boot-kraken"></pre>
+        </div>
+        <pre class="kraken-title boot" id="boot-kraken-title"></pre>
+        <div class="hero-tagline">//&nbsp;WRATH&nbsp;OF&nbsp;THE&nbsp;KRAKEN&nbsp;//</div>
+        <div class="hero-meta">SAT&nbsp;06&nbsp;JUN&nbsp;2026&nbsp;·&nbsp;THE&nbsp;DOME&nbsp;·&nbsp;SYDNEY&nbsp;SHOWGROUND</div>
+        <pre class="boot-log" id="boot-log"></pre>
+        <div class="prompt" id="prompt-line" hidden>
+          <span class="prompt-arrow">&gt;</span>
+          <span class="prompt-text">TAP&nbsp;ANYWHERE&nbsp;TO&nbsp;INITIALIZE</span>
+          <span class="cursor">_</span>
+        </div>
+        <div class="permission-note" id="perm-note" hidden>
+          <div class="warn-line">[!] CAMERA_ACCESS&nbsp;::&nbsp;TORCH_CONTROL_ONLY</div>
+          <div class="warn-sub">// no video or audio is recorded or transmitted</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const bootKraken = document.getElementById('boot-kraken');
+    if (bootKraken && window.KRAKEN_ART) bootKraken.textContent = window.KRAKEN_ART;
+    const bootTitle = document.getElementById('boot-kraken-title');
+    if (bootTitle && window.KRAKEN_TITLE) bootTitle.textContent = window.KRAKEN_TITLE;
+
+    const logEl = document.getElementById('boot-log');
+    const promptEl = document.getElementById('prompt-line');
+    const noteEl = document.getElementById('perm-note');
+    const lines = [
+      '> establishing link :: hyperdome.sys',
+      '> handshake [OK]  node=the_dome',
+      '> loading_set :: marlo.tech_energy',
+      '> queue :: gareth_emery, john_ocallaghan',
+      '> roster :: cosmic_gate, jeffrey_sutorius',
+      '> aux    :: david_rust, avao, sunset_bros',
+      '> payload :: wrath_of_the_kraken.krk',
+      '> awaiting host authorization_',
+    ];
+    let li = 0, ci = 0;
+    function tick() {
+      if (li >= lines.length) {
+        promptEl.hidden = false;
+        noteEl.hidden = false;
+        return;
+      }
+      const line = lines[li];
+      if (ci === 0) logEl.textContent += (li ? '\n' : '');
+      logEl.textContent += line[ci++];
+      if (ci >= line.length) { li++; ci = 0; setTimeout(tick, 220); }
+      else setTimeout(tick, 18 + Math.random() * 30);
+    }
+    setTimeout(tick, 280);
+  })();
+  </script>
+
+  <div id="countdown" hidden aria-hidden="true">
+    <div class="countdown-label" id="countdown-label"></div>
+    <div class="countdown-time" id="countdown-time">--:--</div>
   </div>
 
   <div id="status">
@@ -25,9 +106,11 @@
 
   <script src="/socket.io/socket.io.min.js"></script>
   <script src="/shared/effectTypes.js"></script>
+  <script src="krakenArt.js"></script>
   <script src="wakeLock.js"></script>
   <script src="torch.js"></script>
   <script src="effects.js"></script>
+  <script src="standby.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

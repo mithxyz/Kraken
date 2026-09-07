@@ -21,6 +21,119 @@ body {
   color: var(--text);
   min-height: 100vh;
   padding-bottom: 80px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ---------- CLI FX background layer (Wrath of the Kraken) ---------- */
+#cli-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  color: #ff7a2a;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 80, 20, 0.09), transparent 60%),
+    radial-gradient(ellipse at 50% 90%, rgba(180, 30, 10, 0.08), transparent 70%);
+}
+
+#cli-fx .code-stream {
+  position: absolute;
+  top: 0;
+  width: 32ch;
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre;
+  opacity: 0.12;
+  text-shadow: 0 0 6px rgba(255, 100, 30, 0.55);
+  animation: scroll-up 55s linear infinite;
+}
+
+#cli-fx .code-stream.right {
+  right: 0;
+  top: 0;
+  animation: scroll-down 70s linear infinite;
+  opacity: 0.10;
+}
+
+#cli-fx .code-stream:not(.right) { left: 0; }
+
+@keyframes scroll-up {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-50%); }
+}
+@keyframes scroll-down {
+  from { transform: translateY(-50%); }
+  to   { transform: translateY(0); }
+}
+
+#cli-fx .ascii-art {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  /* The braille art is 91 chars wide × 40 lines tall — size to fill
+     whichever dimension is the tighter constraint. */
+  font-size: clamp(3px, min(1.35vw, 1.9vh), 16px);
+  line-height: 1;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  white-space: pre;
+  opacity: 0.11;
+  color: #ff4a10;
+  text-shadow:
+    0 0 10px rgba(255, 80, 20, 0.8),
+    0 0 24px rgba(255, 40, 0, 0.5);
+  animation: art-pulse 6s ease-in-out infinite;
+}
+
+@keyframes art-pulse {
+  0%, 100% { opacity: 0.06; }
+  50%      { opacity: 0.14; }
+}
+
+#cli-fx .scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 90, 30, 0.03) 0px,
+    rgba(255, 90, 30, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: screen;
+}
+
+/* Lift actual content above the FX layer */
+header, main, footer, #preview { position: relative; z-index: 2; }
+
+/* Tint header + surfaces with a subtle ember glow so the FX feels cohesive */
+header {
+  background: linear-gradient(180deg, rgba(30, 8, 0, 0.92), rgba(10, 4, 2, 0.92));
+  border-bottom: 1px solid rgba(255, 90, 30, 0.3) !important;
+  box-shadow: 0 0 22px rgba(255, 70, 10, 0.1);
+}
+
+header h1 {
+  background: linear-gradient(135deg, #ffd7a8, #ff7a1a, #ff2a00) !important;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+header h1::before {
+  content: '> ';
+  color: #ff8a1a;
+  -webkit-text-fill-color: #ff8a1a;
+  text-shadow: 0 0 6px rgba(255, 120, 30, 0.7);
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  #cli-fx .code-stream { font-size: 10px; opacity: 0.09; }
+  #cli-fx .ascii-art   { font-size: clamp(3px, min(1.25vw, 1.75vh), 12px); opacity: 0.09; }
 }
 
 /* Header */
@@ -127,6 +240,94 @@ h2 {
 
 .color-btn:active {
   transform: scale(0.95);
+}
+
+/* Palette (persistent) — dashed amber border differentiates from SOLID color swatches */
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+
+.palette-btn {
+  aspect-ratio: 1;
+  border: 2px dashed rgba(255, 180, 74, 0.5);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.palette-btn:hover {
+  transform: scale(1.08);
+  border-color: #ffb64a;
+}
+
+.palette-btn:active {
+  transform: scale(0.95);
+}
+
+.palette-btn.active {
+  border-color: #ffb64a;
+  border-style: solid;
+  box-shadow: 0 0 0 2px rgba(255, 182, 74, 0.35), 0 0 12px rgba(255, 182, 74, 0.5);
+}
+
+/* Standby controls */
+.standby-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.btn-standby {
+  flex: 1;
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #ffb64a;
+  background: rgba(255, 182, 74, 0.06);
+  border: 1px dashed rgba(255, 182, 74, 0.55);
+}
+
+.btn-standby:hover {
+  background: rgba(255, 182, 74, 0.12);
+}
+
+.btn-standby.active {
+  color: #0a0200;
+  background: #ffb64a;
+  border-color: #ffb64a;
+  border-style: solid;
+  box-shadow: 0 0 0 2px rgba(255, 182, 74, 0.35), 0 0 18px rgba(255, 182, 74, 0.65);
+  animation: standby-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes standby-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 182, 74, 0.35), 0 0 18px rgba(255, 182, 74, 0.65); }
+  50%      { box-shadow: 0 0 0 2px rgba(255, 182, 74, 0.35), 0 0 28px rgba(255, 182, 74, 0.9); }
+}
+
+.standby-ticker-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(18, 4, 0, 0.55);
+  color: #ffb070;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  letter-spacing: 0.03em;
+  resize: vertical;
+  min-height: 74px;
+}
+
+.standby-ticker-input:focus {
+  outline: none;
+  border-color: #ffb64a;
+  box-shadow: 0 0 0 2px rgba(255, 182, 74, 0.25);
 }
 
 .color-custom {
@@ -415,3 +616,24 @@ footer {
   .icon-grid { grid-template-columns: repeat(6, 1fr); }
   .preset-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ---------- Countdown section ---------- */
+.countdown-controls { display: flex; flex-direction: column; gap: 10px; }
+.countdown-controls .control-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.countdown-controls .control-row label { min-width: 50px; color: var(--text-dim); font-size: 0.85em; }
+.countdown-controls input[type="datetime-local"],
+.countdown-controls input[type="text"] {
+  flex: 1;
+  min-width: 180px;
+  background: #0a0a0a;
+  border: 1px solid #333;
+  color: #fff;
+  padding: 8px 10px;
+  font-family: inherit;
+}
+.countdown-controls input[type="color"] {
+  width: 48px; height: 32px; padding: 0; border: 1px solid #333; background: #0a0a0a; cursor: pointer;
+}
+.countdown-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.countdown-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.countdown-actions .btn { flex: 1; min-width: 120px; }

@@ -33,6 +33,17 @@ const io = new Server(server, {
   cors: { origin: '*' },
 });
 
+app.use(express.json());
+
+// Operator login — validates password against OPERATOR_KEY
+app.post('/operator/auth', (req, res) => {
+  const password = req.body && req.body.password;
+  if (password && password === config.OPERATOR_KEY) {
+    return res.json({ ok: true, token: config.OPERATOR_KEY });
+  }
+  return res.status(401).json({ ok: false, error: 'Invalid password' });
+});
+
 // Serve static files
 app.use('/audience', express.static(path.join(__dirname, '..', 'public', 'audience')));
 app.use('/operator', express.static(path.join(__dirname, '..', 'public', 'operator')));
@@ -46,7 +57,7 @@ app.get('/', (req, res) => {
 // Setup socket handlers
 socketHandler.setup(io);
 
-server.listen(config.PORT, '0.0.0.0', () => {
+server.listen(config.PORT, '127.0.0.1', () => {
   console.log(`\n  KRAKEN - Crowd Lighting System`);
   console.log(`  ==============================`);
   console.log(`  Protocol: ${protocol.toUpperCase()}`);

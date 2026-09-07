@@ -42,6 +42,226 @@ html, body {
   word-break: break-word;
 }
 
+/* ---------- CLI scrolling text effect ---------- */
+.fx-cli {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: clamp(0.9rem, 4.2vw, 1.6rem);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 6vw 5vw;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ---------- Braille-art kraken (boot hero + KRAKEN effect) ---------- */
+.kraken-art-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  animation: kraken-glitch 9s infinite steps(1);
+}
+
+.kraken-art-wrap.boot {
+  width: 100%;
+  margin: 0.3em 0 0.5em;
+  padding: 0.2em 0;
+}
+
+.kraken-art-wrap.full {
+  width: 100%;
+  height: 100%;
+}
+
+.kraken-art {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: clamp(3px, 1.05vmin, 9px);
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: pre;
+  color: #ff6a1a;
+  margin: 0;
+  padding: 0;
+  display: inline-block;
+  transform-origin: center top;
+  filter: drop-shadow(0 0 10px rgba(255, 80, 20, 0.55));
+  animation:
+    kraken-breathe 4.8s ease-in-out infinite,
+    kraken-reveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Full-screen usage (KRAKEN effect + static_kraken) — render as large as
+   possible given the 91-char width and 40-line height of the braille art.
+   min(vw, vh) picks whichever dimension is the tight constraint so it
+   always fits without cropping. */
+.kraken-art-wrap.full .kraken-art {
+  font-size: clamp(4px, min(1.55vw, 2.2vh), 24px);
+}
+
+.kraken-art-wrap.boot .kraken-art {
+  font-size: clamp(3px, 1.25vmin, 8px);
+}
+
+.kraken-art-wrap::after {
+  /* scanner-bar sweep overlay */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14%;
+  top: -14%;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(255, 210, 120, 0.0) 20%,
+    rgba(255, 220, 140, 0.35) 50%,
+    rgba(255, 210, 120, 0.0) 80%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  animation: kraken-scanner 3.6s linear infinite;
+  filter: blur(1px);
+}
+
+@keyframes kraken-breathe {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 0 8px rgba(255, 70, 10, 0.5));
+  }
+  50% {
+    transform: translateY(-0.3vmin) scale(1.012);
+    filter: drop-shadow(0 0 22px rgba(255, 110, 20, 0.95));
+  }
+}
+
+@keyframes kraken-reveal {
+  0%   { clip-path: inset(0 0 100% 0); opacity: 0.2; }
+  60%  { opacity: 1; }
+  100% { clip-path: inset(0 0 0% 0); opacity: 1; }
+}
+
+@keyframes kraken-scanner {
+  0%   { top: -14%; }
+  100% { top: 100%; }
+}
+
+@keyframes kraken-glitch {
+  0%, 92%, 100% { transform: translate(0, 0) skewX(0deg); }
+  93%           { transform: translate(-2px, 0) skewX(0.6deg); }
+  94%           { transform: translate(2px, -1px) skewX(-0.6deg); }
+  95%           { transform: translate(-1px, 1px) skewX(0deg); }
+  96%           { transform: translate(0, 0) skewX(0deg); }
+}
+
+/* ---------- Matrix rain ---------- */
+.fx-matrix {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Static Kraken: noise layer + kraken art overlay ---------- */
+.fx-static-noise {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.fx-static-kraken-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/* Suppress the orange scanner sweep (::after) for static_kraken — the TV
+   noise below provides the animated atmosphere, and the orange sweep
+   clashes with the green color scheme. */
+.fx-static-kraken-wrap::after { display: none !important; }
+
+/* Green breathe halo for static_kraken. Overrides the orange drop-shadow
+   in the shared kraken-breathe keyframe. */
+.fx-static-kraken-wrap .kraken-art {
+  animation:
+    kraken-breathe-green 4.8s ease-in-out infinite,
+    kraken-reveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes kraken-breathe-green {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 0 10px rgba(0, 255, 136, 0.55));
+  }
+  50% {
+    transform: translateY(-0.3vmin) scale(1.012);
+    filter: drop-shadow(0 0 26px rgba(0, 255, 136, 0.95));
+  }
+}
+
+/* ---------- Glitch text ---------- */
+.fx-glitch {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: clamp(2rem, 9vw, 7rem);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-align: center;
+  padding: 4vw 2vw;
+  position: relative;
+  line-height: 1.1;
+  text-shadow: 0 0 16px var(--fx-glitch-color, #ff2a00);
+  animation: glitch-skew 3.2s infinite steps(1);
+}
+
+.fx-glitch::before,
+.fx-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 4vw 2vw auto 2vw;
+  width: calc(100% - 4vw);
+  text-align: center;
+  pointer-events: none;
+}
+
+.fx-glitch::before {
+  color: #ff00c8;
+  mix-blend-mode: screen;
+  animation: glitch-a 2.4s infinite linear alternate-reverse;
+  clip-path: polygon(0 0, 100% 0, 100% 48%, 0 48%);
+}
+
+.fx-glitch::after {
+  color: #00e5ff;
+  mix-blend-mode: screen;
+  animation: glitch-b 2.1s infinite linear alternate-reverse;
+  clip-path: polygon(0 52%, 100% 52%, 100% 100%, 0 100%);
+}
+
+@keyframes glitch-a {
+  0%, 100% { transform: translate(0, 0); }
+  20%      { transform: translate(-3px, -1px); }
+  40%      { transform: translate(2px,  1px); }
+  60%      { transform: translate(-2px, 1px); }
+  80%      { transform: translate(3px, -1px); }
+}
+@keyframes glitch-b {
+  0%, 100% { transform: translate(0, 0); }
+  20%      { transform: translate(3px, 1px); }
+  40%      { transform: translate(-2px, -2px); }
+  60%      { transform: translate(2px, -1px); }
+  80%      { transform: translate(-3px, 2px); }
+}
+@keyframes glitch-skew {
+  0%, 85%, 100% { transform: skew(0deg); }
+  88%           { transform: skew(1.2deg); }
+  91%           { transform: skew(-0.8deg); }
+  94%           { transform: skew(0.6deg); }
+}
+
 /* Tap-to-join overlay */
 #overlay {
   position: fixed;
@@ -60,33 +280,408 @@ html, body {
   display: none;
 }
 
-.overlay-content {
+/* ---------- CLI / terminal aesthetic (Wrath of the Kraken) ---------- */
+#overlay {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 80, 20, 0.22), transparent 65%),
+    radial-gradient(ellipse at 50% 80%, rgba(180, 30, 10, 0.15), transparent 70%),
+    #0a0200;
+}
+
+#overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 90, 30, 0.045) 0px,
+    rgba(255, 90, 30, 0.045) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 1;
+  mix-blend-mode: screen;
+}
+
+.overlay-content.terminal {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 560px);
+  background: rgba(18, 4, 0, 0.82);
+  border: 1px solid rgba(255, 90, 30, 0.45);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgba(255, 90, 30, 0.1),
+    0 0 50px rgba(255, 70, 20, 0.28),
+    inset 0 0 80px rgba(255, 60, 10, 0.06);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  color: #ff9a5a;
+  text-shadow: 0 0 6px rgba(255, 120, 40, 0.6);
+  overflow: hidden;
+}
+
+.term-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.55em 0.9em;
+  background: rgba(255, 90, 30, 0.1);
+  border-bottom: 1px solid rgba(255, 90, 30, 0.3);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+.term-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+.term-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 90, 30, 0.3);
+  border: 1px solid rgba(255, 90, 30, 0.55);
+}
+.term-dots i:nth-child(1) { background: rgba(255, 80, 80, 0.55); border-color: rgba(255, 80, 80, 0.8); }
+.term-dots i:nth-child(2) { background: rgba(255, 200, 60, 0.55); border-color: rgba(255, 200, 60, 0.8); }
+.term-dots i:nth-child(3) { background: rgba(60, 255, 120, 0.55); border-color: rgba(60, 255, 120, 0.8); }
+
+.term-title {
+  flex: 1;
   text-align: center;
-  color: #fff;
+  opacity: 0.85;
+}
+
+.term-blink {
+  font-size: 0.65rem;
+  padding: 0.1em 0.5em;
+  border: 1px solid rgba(255, 80, 80, 0.6);
+  color: #ff5a5a;
+  border-radius: 3px;
+  animation: recblink 1.4s steps(2, start) infinite;
+  text-shadow: 0 0 4px rgba(255, 80, 80, 0.7);
+}
+
+@keyframes recblink {
+  50% { opacity: 0.25; }
+}
+
+.term-body {
+  padding: 1.4em 1.2em 1.2em;
+}
+
+.hero-preline {
+  text-align: center;
+  font-size: 0.68rem;
+  letter-spacing: 0.35em;
+  color: rgba(255, 180, 100, 0.7);
+  margin-bottom: 0.3em;
+}
+
+.hero-hyperdome {
+  text-align: center;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: clamp(1.3rem, 5.5vw, 2rem);
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  color: #ffd7a8;
+  text-shadow:
+    0 0 10px rgba(255, 140, 40, 0.9),
+    0 0 28px rgba(255, 70, 10, 0.55);
+  margin-bottom: 0.25em;
 }
 
 .logo {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: 14vw;
+  font-size: clamp(3rem, 14vw, 6.2rem);
   font-weight: 900;
-  letter-spacing: 0.05em;
-  margin-bottom: 4vh;
-  background: linear-gradient(135deg, #00f0ff, #8b5cf6, #ff006e);
+  letter-spacing: 0.08em;
+  text-align: center;
+  margin: 0.1em 0 0.2em;
+  background: linear-gradient(180deg, #ffe08a 0%, #ff8a1a 45%, #ff2a00 80%, #7a0a00 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  filter: drop-shadow(0 0 22px rgba(255, 80, 10, 0.6));
+  animation: logo-glitch 4.5s infinite;
 }
 
-.subtitle {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: 4vw;
-  opacity: 0.6;
-  animation: pulse 2s ease-in-out infinite;
+@keyframes logo-glitch {
+  0%, 92%, 100% { transform: translate(0, 0); filter: drop-shadow(0 0 22px rgba(255, 80, 10, 0.6)); }
+  93%           { transform: translate(-1px, 0); filter: drop-shadow(2px 0 0 rgba(255, 0, 0, 0.7)) drop-shadow(-2px 0 0 rgba(255, 180, 40, 0.7)); }
+  94%           { transform: translate(1px, -1px); }
+  95%           { transform: translate(-1px, 1px); }
+  96%           { transform: translate(0, 0); }
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.8; }
+.hero-tagline {
+  text-align: center;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  color: #ffb070;
+  text-shadow: 0 0 8px rgba(255, 120, 30, 0.7);
+  margin-bottom: 0.4em;
+}
+
+.hero-meta {
+  text-align: center;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: rgba(255, 180, 120, 0.75);
+  margin-bottom: 1em;
+  padding-bottom: 0.8em;
+  border-bottom: 1px dashed rgba(255, 90, 30, 0.3);
+}
+
+.boot-log {
+  font-family: inherit;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 7.5em;
+  margin: 0 0 0.8em;
+  opacity: 0.9;
+}
+
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  margin-top: 0.3em;
+}
+
+.prompt-arrow { color: #ffb070; }
+.prompt-text { flex: 0 0 auto; }
+
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  color: #ff8a1a;
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.permission-note {
+  margin-top: 1.1em;
+  padding: 0.7em 0.9em;
+  border: 1px dashed rgba(255, 200, 60, 0.55);
+  background: rgba(255, 200, 60, 0.05);
+  color: #ffcf5a;
+  text-shadow: 0 0 5px rgba(255, 200, 60, 0.45);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  letter-spacing: 0.03em;
+}
+
+.warn-line { font-weight: 700; }
+.warn-sub  { opacity: 0.75; margin-top: 0.2em; }
+
+@media (max-width: 380px) {
+  .boot-log { font-size: 0.7rem; min-height: 8em; }
+  .prompt { font-size: 0.8rem; }
+  .permission-note { font-size: 0.68rem; }
+}
+
+/* ---------- STANDBY overlay (TUI holding screen) ---------- */
+/* Sibling of #screen, not a child — outside the region that effect
+   cleanup() wipes. Sits above effects, below #overlay (tap-to-join). */
+#standby {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  justify-content: space-between;
+  padding: 1.8em 1.1em 1.4em;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 80, 20, 0.18), transparent 60%),
+    radial-gradient(ellipse at 50% 85%, rgba(180, 30, 10, 0.14), transparent 70%),
+    #0a0200;
+  color: #ff9a5a;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 8px rgba(255, 120, 40, 0.6);
+  overflow: hidden;
+}
+
+#standby[hidden] { display: none; }
+
+#standby::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 90, 30, 0.045) 0px,
+    rgba(255, 90, 30, 0.045) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: screen;
+  z-index: 1;
+}
+
+#standby > * { position: relative; z-index: 2; }
+
+/* Shared block-letter "KRAKEN" title (ANSI-shadow style from krakenArt.js).
+   Used by boot hero (#boot-kraken-title) and the standby overlay
+   (#standby-title). .boot and .standby modifiers tune the sizing. */
+.kraken-title {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: pre;
+  color: #ffd7a8;
+  text-shadow:
+    0 0 10px rgba(255, 140, 40, 0.95),
+    0 0 24px rgba(255, 70, 10, 0.55);
+  margin: 0;
+  padding: 0;
+  animation: kraken-title-flicker 5s infinite;
+}
+
+.kraken-title.boot {
+  font-size: clamp(5px, 1.75vw, 12px);
+  margin: 0.35em 0 0.2em;
+}
+
+#standby-title {
+  font-size: clamp(6px, 2.6vw, 18px);
+  margin: 0.3em 0 0.15em;
+}
+
+@keyframes kraken-title-flicker {
+  0%, 94%, 100% { opacity: 1; }
+  95%           { opacity: 0.4; }
+  96%           { opacity: 1; }
+  97%           { opacity: 0.6; }
+  98%           { opacity: 1; }
+}
+
+/* Compact braille-art kraken in the standby screen — reuses .kraken-art
+   rules, just scaled smaller to fit alongside the title + meta block. */
+.kraken-art-wrap.standby {
+  width: 100%;
+  max-height: 26vh;
+  margin: -0.2em 0;
+}
+
+.kraken-art-wrap.standby .kraken-art {
+  font-size: clamp(1.8px, 0.55vmin, 4px);
+  color: #ff6a1a;
+}
+
+.standby-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55em 1.2em;
+  font-size: clamp(0.72rem, 3.3vw, 0.95rem);
+  padding: 0.9em 1em;
+  border: 1px dashed rgba(255, 90, 30, 0.45);
+  border-radius: 4px;
+  background: rgba(18, 4, 0, 0.55);
+}
+
+.standby-meta > div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.standby-meta .status-green  { color: #4effa3; text-shadow: 0 0 8px rgba(78, 255, 163, 0.7); }
+.standby-meta .status-amber  { color: #ffb64a; text-shadow: 0 0 8px rgba(255, 182, 74, 0.7); }
+
+#standby-motion-btn {
+  display: inline-block;
+  font: inherit;
+  font-size: 0.85em;
+  background: transparent;
+  color: #ffb64a;
+  border: 1px solid rgba(255, 182, 74, 0.6);
+  border-radius: 3px;
+  padding: 0.12em 0.55em;
+  margin-left: 0.3em;
+  cursor: pointer;
+  letter-spacing: 0.08em;
+  text-shadow: inherit;
+}
+#standby-motion-btn:hover  { background: rgba(255, 182, 74, 0.12); }
+#standby-motion-btn:active { transform: scale(0.97); }
+#standby-motion-btn[hidden] { display: none; }
+
+.standby-event {
+  text-align: center;
+  font-size: clamp(0.72rem, 3.2vw, 0.9rem);
+  color: rgba(255, 180, 120, 0.85);
+  padding: 0.4em 0;
+  border-top: 1px dashed rgba(255, 90, 30, 0.3);
+  border-bottom: 1px dashed rgba(255, 90, 30, 0.3);
+}
+
+.standby-ticker {
+  position: relative;
+  height: 1.8em;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 90, 30, 0.25);
+  border-bottom: 1px solid rgba(255, 90, 30, 0.25);
+  background: rgba(18, 4, 0, 0.45);
+}
+
+#standby-ticker-track {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translate(0, -50%);
+  white-space: nowrap;
+  font-size: clamp(0.75rem, 3.2vw, 0.95rem);
+  color: #ffb070;
+  text-shadow: 0 0 6px rgba(255, 120, 40, 0.6);
+  animation: standby-ticker 28s linear infinite;
+  will-change: transform;
+}
+
+@keyframes standby-ticker {
+  from { transform: translate(0, -50%); }
+  to   { transform: translate(-100%, -50%); }
+}
+
+.standby-disclaimer {
+  text-align: center;
+  font-size: clamp(0.68rem, 3vw, 0.82rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #ffcf5a;
+  text-shadow: 0 0 8px rgba(255, 200, 60, 0.75);
+  padding: 0.45em 0.3em;
+  border: 1px solid rgba(255, 200, 60, 0.4);
+  border-radius: 3px;
+  background: rgba(255, 200, 60, 0.04);
+}
+
+/* Glitch wipe transition on deactivate (300ms) */
+#standby.standby--wiping {
+  animation: standby-wipe 0.3s steps(12, end) forwards;
+}
+
+@keyframes standby-wipe {
+  0%   { opacity: 1;   transform: skewX(0deg);   filter: none; }
+  15%  { opacity: 0.8; transform: skewX(1.6deg); filter: hue-rotate(30deg); }
+  30%  { opacity: 0.55;transform: skewX(-2deg);  filter: contrast(1.6) brightness(1.4); }
+  55%  { opacity: 0.3; transform: skewX(0.8deg); filter: invert(0.4); }
+  80%  { opacity: 0.1; transform: skewX(0deg);   filter: brightness(2) blur(2px); }
+  100% { opacity: 0;   transform: skewX(0deg);   filter: none; }
 }
 
 /* Connection status indicator */
@@ -118,4 +713,49 @@ html, body {
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.3; }
+}
+
+/* ---------- Countdown overlay ---------- */
+#countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  padding: 6vw;
+  text-align: center;
+  gap: 4vh;
+}
+#countdown[hidden] { display: none; }
+
+#countdown .countdown-label {
+  font-size: clamp(1.2rem, 6vw, 3rem);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.9;
+  word-break: break-word;
+  max-width: 90vw;
+}
+
+#countdown .countdown-time {
+  font-size: clamp(4rem, 22vw, 14rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 40px currentColor;
+}
+
+#countdown.finished .countdown-time {
+  animation: countdown-pulse 0.8s ease-in-out infinite;
+}
+@keyframes countdown-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
 }
